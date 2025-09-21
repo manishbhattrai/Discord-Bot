@@ -1,3 +1,5 @@
+from logging import exception
+
 import discord
 from discord.ext import commands
 import logging
@@ -55,6 +57,60 @@ async def assign(ctx):
 
     else:
         await ctx.send("Role doesnot exists.")
+
+
+
+
+'''Example usage: !addrole @user mod(available roles)'''
+@bot.command()
+@commands.has_permissions(manage_roles=True)  # Only allow users with 'Manage Roles' permission
+async def addrole(ctx, member:discord.Member, role_name:str):
+
+    role = discord.utils.get(ctx.guild.roles, name=role_name)
+
+    if role is None:
+        await ctx.send("Role doesn't exist.")
+        return
+
+    if role in member.roles:
+        await ctx.send(f"{member.mention} already has the '{role.name}' role.")
+        return
+    try:
+        await member.add_roles(role)
+        await ctx.send(f"{member.mention} is now assigned to {role.name}!")
+
+    except discord.Forbidden:
+        await ctx.send("You don't have permission to do that.")
+
+    except Exception as e:
+        await ctx.send(f"failed to add role: {e}")
+
+
+'''Example usage: !removerole @user mod(available roles)'''
+@bot.command()
+@commands.has_permissions(manage_roles=True)  # Only allow users with 'Manage Roles' permission
+async def removerole(ctx, member:discord.Member, role_name:str):
+
+    role = discord.utils.get(ctx.guild.roles, name=role_name)
+
+    if role is None:
+        await ctx.send("Role doesn't exist.")
+        return
+
+    if role not in member.roles:
+        await ctx.send(f"{member.mention} does not have the '{role.name}' role.")
+        return
+
+    try:
+        await member.remove_roles(role)
+        await ctx.send(f"{member.mention} is now removed from {role.name}!")
+
+    except discord.Forbidden:
+        await ctx.send("You don't have permission to do that.")
+
+    except Exception as e:
+        await ctx.send(f"failed to remove role: {e}")
+
 
 @bot.command()
 async def remove(ctx):
